@@ -1,9 +1,10 @@
 from datetime import datetime
 from io import StringIO
-os.environ['TZ'] = 'Europe/Paris' # Optionnel pour forcer l'heure française
 import os
 import pandas as pd
 import requests
+
+os.environ['TZ'] = 'Europe/Paris' # Optionnel pour forcer l'heure française
 
 # Force le script à travailler dans son propre dossier, peu importe d'où il est lancé
 os.chdir('/Users/Zoe/Desktop/Centrale_2/3A/Projet_Silosun')
