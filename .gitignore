@@ -1,0 +1,8 @@
+cat << 'EOF' > .gitignore
+base_historique_dynamique.csv
+donnees_irve_fusionnees_recentes.csv
+cron.log
+historique/
+__pycache__/
+.DS_Store
+EOF
