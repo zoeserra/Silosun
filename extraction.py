@@ -7,7 +7,7 @@ import requests
 os.environ['TZ'] = 'Europe/Paris' # Optionnel pour forcer l'heure française
 
 # Force le script à travailler dans son propre dossier, peu importe d'où il est lancé
-os.chdir('/Users/Zoe/Desktop/Centrale_2/3A/Projet_Silosun')
+# os.chdir('/Users/Zoe/Desktop/Centrale_2/3A/Projet_Silosun')
 
 URL_API_DYNAMIQUE = "https://www.data.gouv.fr/api/1/datasets/r/89185b1f-f958-4c5b-9282-399a66ecee97"
 
