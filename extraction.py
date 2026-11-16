@@ -23,6 +23,17 @@ def collecter_et_fusionner():
         df_dynamique = pd.read_csv(StringIO(response.text), low_memory=False)
         df_dynamique["date_collecte"] = maintenant
 
+        # Nettoyage du fichier : selection des colonnes utiles
+        colonnes_utiles = [
+            'id_pdc_itinerance', 'etat_pdc', 'occupation_pdc', 
+            'horodatage', 'date_collecte'
+        ]
+        colonnes_existantes = [c for c in colonnes_utiles if c in df_dynamique.columns]
+        df_dynamique = df_dynamique[colonnes_existantes]
+        
+        # Supression des lignes sans identifiant de point de charge
+        df_dynamique = df_dynamique.dropna(subset=['id_pdc_itinerance'])
+
         # 2. Sauvegarde du snapshot compressé
         os.makedirs("historique", exist_ok=True)
         timestamp_str = maintenant.strftime('%Y-%m-%d_%H-%M-%S')

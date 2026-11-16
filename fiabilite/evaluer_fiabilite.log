@@ -1,0 +1,76 @@
+[Running] python -u "/Users/Zoe/Desktop/Centrale_2/3A/Projet_Silosun/fiabilite/evaluer_fiabilite.py"
+[Running] python -u "/Users/Zoe/Desktop/Centrale_2/3A/Projet_Silosun/fiabilite/evaluer_fiabilite.py"
+
+[Done] exited with code=null in 49.242 seconds
+
+[Running] python -u "/Users/Zoe/Desktop/Centrale_2/3A/Projet_Silosun/fiabilite/evaluer_fiabilite.py"
+• Nombre total de lignes : 130010
+• Points de charge uniques : 117326
+• Doublons détectés sur l'ID : 12684
+
+• Valeurs manquantes :
+• Nombre total de lignes : 130010
+• Points de charge uniques : 117326
+• Doublons détectés sur l'ID : 12684
+
+• Valeurs manquantes :
+id_pdc_itinerance                 0
+etat_pdc                          0
+occupation_pdc                    0
+horodatage                        0
+etat_prise_type_2             95758
+etat_prise_type_combo_ccs     97318
+etat_prise_type_chademo      110763
+etat_prise_type_ef           109786
+date_collecte                     0
+dtype: int64
+
+• Répartition des états (etat_pdc) :
+id_pdc_itinerance                 0
+etat_pdc                          0
+occupation_pdc                    0
+horodatage                        0
+etat_prise_type_2             95758
+etat_prise_type_combo_ccs     97318
+etat_prise_type_chademo      110763
+etat_prise_type_ef           109786
+date_collecte                     0
+dtype: int64
+
+• Répartition des états (etat_pdc) :
+etat_pdc
+en_service      114311
+hors_service     10312
+inconnu           5387
+Name: count, dtype: int64
+
+• Répartition de l'occupation (occupation_pdc) :
+etat_pdc
+en_service      114311
+hors_service     10312
+inconnu           5387
+Name: count, dtype: int64
+
+• Répartition de l'occupation (occupation_pdc) :
+occupation_pdc
+libre      109032
+inconnu     13529
+occupe       7433
+reserve        16
+Name: count, dtype: int64
+occupation_pdc
+libre      109032
+inconnu     13529
+occupe       7433
+reserve        16
+Name: count, dtype: int64
+
+[Graphique sauvegardé] : resultats_analyses/etape1_fiabilite_et_occupation.png
+
+[Graphique sauvegardé] : resultats_analyses/etape1_fiabilite_et_occupation.png
+
+[Done] exited with code=0 in 90.368 seconds
+
+
+[Done] exited with code=0 in 120.091 seconds
+
