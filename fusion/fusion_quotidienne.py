@@ -16,10 +16,6 @@ def fusion_et_nettoyage(dossier_historique="historique/"):
     for f in fichiers:
         df = pd.read_csv(f, compression='gzip')
         
-        # Nettoyage à la volée : sélection des colonnes utiles pour alléger le fichier
-        colonnes_utiles = ['id_pdc_itinerance', 'etat_pdc', 'occupation_pdc', 'horodatage', 'date_collecte']
-        df = df[[c for c in colonnes_utiles if c in df.columns]]
-        
         # Filtrage optionnel : Exclusion des bornes AC (si colonne de prise/puissance disponible)
         # Exemple : df = df[df['puissance_nominale'] > 22] 
         
