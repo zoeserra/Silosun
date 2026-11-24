@@ -47,7 +47,7 @@ def extraireLatLonDepuisXY(df: pd.DataFrame) -> pd.DataFrame:
 
 def chargerReferentielStatique(cheminReferentiel : Path = CHEMIN_REFERENTIEL_STATIQUE, puissanceMin: float = PUISSANCE_MIN_KW, exclureAc: bool = EXCLURE_BORNES_AC) -> pd.DataFrame:
     """
-    Charge le référentiel statique IRVE (.parquet, .csv ou .csv.gz),
+    Charge le référentiel statique IRVE,
     exclut les bornes AC (`puissance_nominale > puissance_min_kw`) avant
     déduplication et retourne un DataFrame propre avec coordonnées GPS.
     """
