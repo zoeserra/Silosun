@@ -26,7 +26,7 @@ jobs:
           pip install pandas requests
 
       - name: Lancement du script d'extraction et de fusion
-        run: python -m src.extraction.py
+        run: python -m src.extraction
 
       - name: Sauvegarde automatique des nouveaux fichiers CSV
         run: |
