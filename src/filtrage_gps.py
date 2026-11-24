@@ -87,3 +87,77 @@ def chargerReferentielStatique(cheminReferentiel : Path = CHEMIN_REFERENTIEL_STA
 
     return dfRef.reset_index(drop=True)
 
+def filtrerEtJoindreGps(dfDynamique: pd.DataFrame, dfStatique: pd.DataFrame) -> pd.DataFrame:
+    if dfDynamique.empty:
+        return dfDynamique.copy()
+
+    dfDyn = dfDynamique.copy()
+    dfDyn["idc_pdc_itinerance"] = dfDyn["idc_pdc_itinerance"].astype(str).str.strip()
+
+    return dfDyn.merge(dfStatique, on="idc_pdc_itinerance", how="inner") # inner permet de ne garder que les idc_pdc_itinerance qui sont présents dans les deux dataFrames
+
+"""
+def distance_haversine_km(
+        lat1: float,
+        lon1: float,
+        lat2: pd.Series | np.ndarray,
+        lon2: pd.Series | np.ndarray,
+) -> np.ndarray:
+    Calcule la distance orthodromique (en km) entre un point GPS et un ensemble de points.
+
+
+lat1_rad = np.radians(lat1)
+lon1_rad = np.radians(lon1)
+lat2_rad = np.radians(np.asarray(lat2, dtype=float))
+lon2_rad = np.radians(np.asarray(lon2, dtype=float))
+
+dlat = lat2_rad - lat1_rad
+dlon = lon2_rad - lon1_rad
+
+a = (
+        np.sin(dlat / 2.0) ** 2
+        + np.cos(lat1_rad) * np.cos(lat2_rad) * np.sin(dlon / 2.0) ** 2
+)
+c = 2.0 * np.arcsin(np.minimum(1.0, np.sqrt(a)))
+return RAYON_TERRE_KM * c
+
+
+def bornes_proches_point_gps(
+        df_bornes: pd.DataFrame,
+        latitude: float,
+        longitude: float,
+        rayon_km: float | None = None,
+        limite: int = 10,
+) -> pd.DataFrame:
+  
+    Retourne les bornes les plus proches d'un point GPS `(latitude, longitude)`,
+    optionnellement filtrées dans un rayon en kilomètres.
+  
+    if "latitude" not in df_bornes.columns or "longitude" not in df_bornes.columns:
+        raise ValueError("Les colonnes 'latitude' et 'longitude' sont requises.")
+
+    valides = df_bornes.dropna(subset=["latitude", "longitude"]).copy()
+    if valides.empty:
+        return valides
+
+    valides["distance_km"] = distance_haversine_km(
+        latitude, longitude, valides["latitude"], valides["longitude"]
+    )
+    if rayon_km is not None:
+        valides = valides[valides["distance_km"] <= rayon_km]
+
+    valides = valides.sort_values("distance_km", ascending=True)
+    return valides.head(limite).reset_index(drop=True)
+    """
+
+
+
+
+
+
+
+
+
+
+
+

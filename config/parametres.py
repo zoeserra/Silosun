@@ -22,6 +22,7 @@ FICHIER_SUIVI_TRAITES: Path = DOSSIER_JOURNALIER / ".fichiers_traites.txt"
 # Périmètre métier : exclusion des bornes AC (on conserve la recharge rapide / DC)
 PUISSANCE_MIN_KW: float = 22.0
 EXCLURE_BORNES_AC: bool = True
+SEUIL_OBSOLESCENCE_HEURES_DEFAUT = 24.0 * 30
 
 # Colonnes conservées dans les données dynamiques et le référentiel statique
 COLONNES_DYNAMIQUES: list[str] = [
