@@ -92,9 +92,9 @@ def filtrerEtJoindreGps(dfDynamique: pd.DataFrame, dfStatique: pd.DataFrame) -> 
         return dfDynamique.copy()
 
     dfDyn = dfDynamique.copy()
-    dfDyn["idc_pdc_itinerance"] = dfDyn["idc_pdc_itinerance"].astype(str).str.strip()
+    dfDyn["id_pdc_itinerance"] = dfDyn["id_pdc_itinerance"].astype(str).str.strip()
 
-    return dfDyn.merge(dfStatique, on="idc_pdc_itinerance", how="inner") # inner permet de ne garder que les idc_pdc_itinerance qui sont présents dans les deux dataFrames
+    return dfDyn.merge(dfStatique, on="id_pdc_itinerance", how="inner") # inner permet de ne garder que les id_pdc_itinerance qui sont présents dans les deux dataFrames
 
 """
 def distance_haversine_km(
