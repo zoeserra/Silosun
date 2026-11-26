@@ -1,5 +1,7 @@
 import glob
 from pathlib import Path
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -92,27 +94,49 @@ def nettoyerDonneesDynamiques(dfDynamique: pd.DataFrame) -> pd.DataFrame:
     return dfNettoye
 
 
-def fusionEtNettoyage(dossierHistorique: Path | str = DOSSIER_HISTORIQUE, dossierJournalier: Path | str = DOSSIER_JOURNALIER,) -> pd.DataFrame | None:
+def fusionEtNettoyage(dossierHistorique: Path | str = DOSSIER_HISTORIQUE, dossierJournalier: Path | str = DOSSIER_JOURNALIER, seuilObsolescenceHeures: float = SEUIL_OBSOLESCENCE_HEURES_DEFAUT, dateCible: date | str | None = None) -> pd.DataFrame | None:
+
+    if dateCible is None:
+        jourCible = datetime.now(ZoneInfo("Europe/Paris")).date()
+    elif isinstance(dateCible, str):
+        jourCible = date.fromisoformat(dateCible)
+    else:
+        jourCible = dateCible
+
+    dateTirets = jourCible.strftime("%Y-%m-%d")
+    prefixeFichier = f"irve_{dateTirets}_"
+
+
+
     print("\n=== ÉTAPE 2 : Filtrage DC, fusion et nettoyage ===")
+
     listeFichiers = sorted(glob.glob(str(Path(dossierHistorique) / "*.csv.gz")))
-    if not listeFichiers:
-        print("Aucun fichier trouvé dans le dossier historique.")
+    fichiersDuJour = [
+        f for f in listeFichiers if Path(f).name.startswith(prefixeFichier)
+    ]
+
+    if not fichiersDuJour:
+        print("Aucun fichier correspondant au jour {} trouvé dans le dossier historique.", jourCible)
         return None
+
+    print(f"{len(fichiersDuJour)} fichiers du jour sélectionnés.")
 
     dfReferentielDc = chargerReferentielStatique()
     dataframesFiltres = []
 
-    for cheminFichier in listeFichiers:
-        dfSnapshot = pd.read_csv(cheminFichier, compression="gzip", low_memory=False)
+    for fichier in fichiersDuJour:
+        dfSnapshot = pd.read_csv(fichier, compression="gzip", low_memory=False)
         dfDc = filtrerEtJoindreGps(dfSnapshot, dfReferentielDc)
         dataframesFiltres.append(dfDc)
 
     dfGlobal = pd.concat(dataframesFiltres, ignore_index=True)
     dfGlobal = nettoyerDonneesDynamiques(dfGlobal)
 
+    dfGlobal = dfGlobal[dfGlobal["date_jour"] == jourCible].reset_index(drop=True)
+
     cheminDossierSortie = Path(dossierJournalier)
     cheminDossierSortie.mkdir(parents=True, exist_ok=True)
-    cheminSortie = cheminDossierSortie / "fusion_journaliere_propre.csv.gz"
+    cheminSortie = cheminDossierSortie / f"fusion_{dateTirets}.csv.gz"
 
     dfGlobal.to_csv(
         cheminSortie,
