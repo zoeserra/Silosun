@@ -93,6 +93,34 @@ def nettoyerDonneesDynamiques(dfDynamique: pd.DataFrame) -> pd.DataFrame:
     dfNettoye = dedupliquerObservations(dfNettoye)
     return dfNettoye
 
+def compresserTransitionsOccupation(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Pour chaque borne (`id_pdc_itinerance`), trie chronologiquement et supprime
+    les observations consécutives où `occupation_pdc` n'a pas changé.
+    Conserve la première observation de chaque borne ainsi que chaque transition.
+    """
+    if df.empty:
+        return df.copy()
+
+    dfTrie = df.copy()
+
+    # Tri chronologique : date_collecte, puis horodatage (si présent) pour trancher
+    # l'ordre exact lorsque deux lignes partagent la même date_collecte
+    colonnesTri = ["id_pdc_itinerance", "date_collecte"]
+    if "horodatage" in dfTrie.columns:
+        colonnesTri.append("horodatage")
+
+    dfTrie = dfTrie.sort_values(colonnesTri, na_position="first").reset_index(drop=True)
+
+    etatPrecedent = dfTrie.groupby("id_pdc_itinerance")["occupation_pdc"].shift(1)
+
+    # On garde la ligne si c'est la première de la borne (etatPrecedent NaN)
+    # ou si occupation_pdc a changé par rapport à la ligne précédente
+    masqueChangement = etatPrecedent.isna() | (
+            dfTrie["occupation_pdc"] != etatPrecedent
+    )
+
+    return dfTrie[masqueChangement].reset_index(drop=True)
 
 def fusionEtNettoyage(dossierHistorique: Path | str = DOSSIER_HISTORIQUE, dossierJournalier: Path | str = DOSSIER_JOURNALIER, seuilObsolescenceHeures: float = SEUIL_OBSOLESCENCE_HEURES_DEFAUT, dateCible: date | str | None = None) -> pd.DataFrame | None:
 
@@ -133,6 +161,7 @@ def fusionEtNettoyage(dossierHistorique: Path | str = DOSSIER_HISTORIQUE, dossie
     dfGlobal = nettoyerDonneesDynamiques(dfGlobal)
 
     dfGlobal = dfGlobal[dfGlobal["date_jour"] == jourCible].reset_index(drop=True)
+    dfGlobal = compresserTransitionsOccupation(dfGlobal)
 
     cheminDossierSortie = Path(dossierJournalier)
     cheminDossierSortie.mkdir(parents=True, exist_ok=True)
