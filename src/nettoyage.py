@@ -93,34 +93,30 @@ def nettoyerDonneesDynamiques(dfDynamique: pd.DataFrame) -> pd.DataFrame:
     dfNettoye = dedupliquerObservations(dfNettoye)
     return dfNettoye
 
-def compresserTransitionsOccupation(df: pd.DataFrame) -> pd.DataFrame:
+def filtrerChangementsEtat(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Pour chaque borne (`id_pdc_itinerance`), trie chronologiquement et supprime
-    les observations consécutives où `occupation_pdc` n'a pas changé.
-    Conserve la première observation de chaque borne ainsi que chaque transition.
-    """
+      Conserve pour chaque borne uniquement les lignes où `occupation_pdc` change
+      par rapport à l'observation précédente (y compris vers/depuis 'inconnu').
+      Supprime les lignes consécutives sans changement d'état.
+      """
     if df.empty:
         return df.copy()
 
-    dfTrie = df.copy()
+    d = df.copy()
+    colonnes_tri = ["id_pdc_itinerance", "horodatage"]
+    if "date_collecte" in d.columns:
+        colonnes_tri.append("date_collecte")
 
-    # Tri chronologique : date_collecte, puis horodatage (si présent) pour trancher
-    # l'ordre exact lorsque deux lignes partagent la même date_collecte
-    colonnesTri = ["id_pdc_itinerance", "date_collecte"]
-    if "horodatage" in dfTrie.columns:
-        colonnesTri.append("horodatage")
+    d = d.sort_values(colonnes_tri, na_position="first").reset_index(drop=True)
 
-    dfTrie = dfTrie.sort_values(colonnesTri, na_position="first").reset_index(drop=True)
+    etat_precedent = d.groupby("id_pdc_itinerance")["occupation_pdc"].shift(1)
 
-    etatPrecedent = dfTrie.groupby("id_pdc_itinerance")["occupation_pdc"].shift(1)
-
-    # On garde la ligne si c'est la première de la borne (etatPrecedent NaN)
-    # ou si occupation_pdc a changé par rapport à la ligne précédente
-    masqueChangement = etatPrecedent.isna() | (
-            dfTrie["occupation_pdc"] != etatPrecedent
+    # Garde uniquement les lignes où l'état change par rapport à l'observation précédente
+    masque_changement = etat_precedent.notna() & (
+            d["occupation_pdc"] != etat_precedent
     )
 
-    return dfTrie[masqueChangement].reset_index(drop=True)
+    return d[masque_changement].reset_index(drop=True)
 
 def fusionEtNettoyage(dossierHistorique: Path | str = DOSSIER_HISTORIQUE, dossierJournalier: Path | str = DOSSIER_JOURNALIER, seuilObsolescenceHeures: float = SEUIL_OBSOLESCENCE_HEURES_DEFAUT, dateCible: date | str | None = None) -> pd.DataFrame | None:
 
@@ -161,8 +157,7 @@ def fusionEtNettoyage(dossierHistorique: Path | str = DOSSIER_HISTORIQUE, dossie
     dfGlobal = nettoyerDonneesDynamiques(dfGlobal)
 
     dfGlobal = dfGlobal[dfGlobal["date_jour"] == jourCible].reset_index(drop=True)
-    dfGlobal = compresserTransitionsOccupation(dfGlobal)
-
+    dfGlobal = filtrerChangementsEtat(dfGlobal)
     cheminDossierSortie = Path(dossierJournalier)
     cheminDossierSortie.mkdir(parents=True, exist_ok=True)
     cheminSortie = cheminDossierSortie / f"fusion_{dateTirets}.csv.gz"
