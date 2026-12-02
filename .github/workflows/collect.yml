@@ -34,4 +34,5 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.io"
           git add historique/ || true
           git commit -m "Mise à jour automatique des snapshots IRVE (GitHub Actions)" || echo "Aucun changement à commiter"
+          git pull --rebase origin main
           git push
